@@ -8,7 +8,11 @@ if defined BRIDGE_PORT set "PORT=%BRIDGE_PORT%"
 if not "%~1"=="" set "PORT=%~1"
 
 set "CLOUDFLARED="
-if exist "C:\Program Files (x86)\cloudflared\cloudflared.exe" (
+if exist "%~dp0bin\cloudflared.exe" (
+    set "CLOUDFLARED=%~dp0bin\cloudflared.exe"
+) else if exist "%LOCALAPPDATA%\Microsoft\WinGet\Links\cloudflared.exe" (
+    set "CLOUDFLARED=%LOCALAPPDATA%\Microsoft\WinGet\Links\cloudflared.exe"
+) else if exist "C:\Program Files (x86)\cloudflared\cloudflared.exe" (
     set "CLOUDFLARED=C:\Program Files (x86)\cloudflared\cloudflared.exe"
 ) else if exist "C:\Program Files\cloudflared\cloudflared.exe" (
     set "CLOUDFLARED=C:\Program Files\cloudflared\cloudflared.exe"

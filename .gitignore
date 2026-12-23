@@ -9,3 +9,4 @@ shared_files/
 *.log
 .DS_Store
 .vercel
+bin/
