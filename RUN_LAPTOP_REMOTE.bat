@@ -56,14 +56,14 @@ if exist "%~dp0bin\cloudflared.exe" (
 )
 
 echo [1/2] Starting Python Bridge Server on port %PORT%...
-start "1. Bridge Server (Python)" cmd /k "set PYTHONUTF8=1 && ""%~dp0venv\Scripts\python.exe"" ""%~dp0run.py"" %*"
+start "1. Bridge Server (Python)" cmd /k ""%~dp0venv\Scripts\python.exe" -X utf8 "%~dp0run.py" %*"
 
 echo Waiting 2 seconds for server to initialize...
 timeout /t 2 /nobreak >nul
 
 if defined CLOUDFLARED (
     echo [2/2] Starting Cloudflare Tunnel to http://127.0.0.1:%PORT%...
-    start "2. Cloudflare Tunnel" cmd /k """%CLOUDFLARED%"" tunnel --url http://127.0.0.1:%PORT%"
+    start "2. Cloudflare Tunnel" cmd /k ""%CLOUDFLARED%" tunnel --url http://127.0.0.1:%PORT%"
 ) else (
     echo [2/2] SKIPPED Cloudflare Tunnel (cloudflared not found).
     echo       To enable remote access outside Wi-Fi, install with:
