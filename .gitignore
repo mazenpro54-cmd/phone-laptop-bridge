@@ -1,9 +1,11 @@
 venv/
-*.pyc
+.venv/
 __pycache__/
+*.pyc
+.pytest_cache/
 config.json
+shared_files/
 .env
-.DS_Store
 *.log
-
+.DS_Store
 .vercel

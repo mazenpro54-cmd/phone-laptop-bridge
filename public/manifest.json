@@ -1,12 +1,19 @@
 {
-  "name": "Laptop Remote Bridge",
-  "short_name": "PC Remote",
-  "description": "Wake, unlock, and control your laptop from your phone",
+  "name": "Phone-to-Laptop Bridge",
+  "short_name": "Laptop Bridge",
+  "description": "Wake, unlock, mirror, and control your laptop from your phone",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d1117",
-  "theme_color": "#1f6feb",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
   "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
     {
       "src": "/static/icon.png",
       "sizes": "192x192",

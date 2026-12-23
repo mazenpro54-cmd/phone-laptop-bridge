@@ -3,251 +3,484 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Laptop Remote</title>
+  <meta name="apple-mobile-web-app-title" content="Laptop Bridge">
+  <title>Phone-to-Laptop Bridge</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+  <link rel="apple-touch-icon" href="/static/icon.png">
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
+  <!-- Ambient Background Glow -->
+  <div class="bg-glow" aria-hidden="true"></div>
+
   <!-- Top App Header -->
-  <header>
+  <header class="app-header">
     <div class="brand">
-      <div class="brand-icon">💻</div>
+      <img src="/static/icon.svg" alt="" class="brand-logo" width="36" height="36">
       <div class="brand-text">
         <h1 id="info-hostname">Laptop Bridge</h1>
-        <span id="info-ip">Detecting...</span>
+        <span id="info-ip" class="mono">Connecting...</span>
       </div>
     </div>
-    <div id="status-badge" class="status-badge">
-      <div class="status-dot"></div>
+    <div id="status-badge" class="status-badge" role="status" aria-live="polite">
+      <span class="status-dot"></span>
       <span id="status-text">Connecting</span>
+      <span id="ping-ms" class="ping-pill hidden">-- ms</span>
     </div>
   </header>
 
-  <!-- Navigation Bar -->
-  <nav class="nav-bar">
-    <div class="nav-item active" data-tab="tab-power">⚡ Power & Lock</div>
-    <div class="nav-item" data-tab="tab-touchpad">🖱️ Trackpad</div>
-    <div class="nav-item" data-tab="tab-screen">🖥️ Screen</div>
-    <div class="nav-item" data-tab="tab-media">🎵 Media & Apps</div>
-    <div class="nav-item" data-tab="tab-wol">📡 Wake Guide</div>
-  </nav>
+  <!-- Main Scrollable Views -->
+  <main class="app-main">
 
-  <!-- Main Views Container -->
-  <main>
-
-    <!-- Tab 1: Power & Unlock -->
-    <section id="tab-power" class="tab-pane active">
+    <!-- Tab 1: Home Dashboard -->
+    <section id="tab-home" class="tab-pane active" aria-label="Dashboard">
       <div class="card">
-        <div class="card-title">Quick Actions</div>
+        <div class="card-header">
+          <div class="card-title">Live Telemetry</div>
+          <span id="telemetry-updated" class="badge subtle">Waiting...</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="metric-box">
+            <div class="metric-top">
+              <span class="metric-label">CPU</span>
+              <span id="stat-cpu-val" class="metric-val mono">--%</span>
+            </div>
+            <div class="progress-track">
+              <div id="stat-cpu-bar" class="progress-fill accent-cyan" style="width: 0%;"></div>
+            </div>
+            <span class="metric-sub">Processor load</span>
+          </div>
+
+          <div class="metric-box">
+            <div class="metric-top">
+              <span class="metric-label">Memory</span>
+              <span id="stat-ram-val" class="metric-val mono">--%</span>
+            </div>
+            <div class="progress-track">
+              <div id="stat-ram-bar" class="progress-fill accent-indigo" style="width: 0%;"></div>
+            </div>
+            <span id="stat-ram-sub" class="metric-sub">-- / -- GB</span>
+          </div>
+
+          <div class="metric-box">
+            <div class="metric-top">
+              <span class="metric-label">Disk</span>
+              <span id="stat-disk-val" class="metric-val mono">--%</span>
+            </div>
+            <div class="progress-track">
+              <div id="stat-disk-bar" class="progress-fill accent-violet" style="width: 0%;"></div>
+            </div>
+            <span id="stat-disk-sub" class="metric-sub">-- / -- GB</span>
+          </div>
+
+          <div class="metric-box">
+            <div class="metric-top">
+              <span class="metric-label">Battery</span>
+              <span id="stat-bat-val" class="metric-val mono">--%</span>
+            </div>
+            <div class="progress-track">
+              <div id="stat-bat-bar" class="progress-fill accent-emerald" style="width: 0%;"></div>
+            </div>
+            <span id="stat-bat-sub" class="metric-sub">Checking...</span>
+          </div>
+        </div>
+
+        <div class="uptime-row">
+          <span class="uptime-label">System Uptime</span>
+          <span id="stat-uptime" class="uptime-val mono">--</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Power &amp; Lock</div>
+          <span class="badge subtle">Quick Control</span>
+        </div>
+
         <div class="actions-grid">
-          
-          <button id="btn-unlock" class="action-btn unlock-btn">
-            <span class="btn-icon">🔓</span>
+          <button id="btn-unlock" class="action-btn unlock-btn" type="button">
+            <span class="btn-icon" aria-hidden="true">🔓</span>
             <span class="btn-title">Unlock PC</span>
-            <span class="btn-desc">Wake & enter PIN</span>
+            <span class="btn-desc">Wake &amp; enter PIN</span>
           </button>
 
-          <button id="btn-wake-display" class="action-btn wake-btn">
-            <span class="btn-icon">💡</span>
+          <button id="btn-wake-display" class="action-btn wake-btn" type="button">
+            <span class="btn-icon" aria-hidden="true">💡</span>
             <span class="btn-title">Wake Screen</span>
             <span class="btn-desc">Turn on display</span>
           </button>
 
-          <button id="btn-lock" class="action-btn lock-btn">
-            <span class="btn-icon">🔒</span>
-            <span class="btn-title">Lock Windows</span>
-            <span class="btn-desc">Secure workstation</span>
+          <button id="btn-lock" class="action-btn lock-btn" type="button">
+            <span class="btn-icon" aria-hidden="true">🔒</span>
+            <span class="btn-title">Lock PC</span>
+            <span class="btn-desc">Secure Windows</span>
           </button>
 
-          <button id="btn-sleep" class="action-btn sleep-btn">
-            <span class="btn-icon">🌙</span>
+          <button id="btn-sleep" class="action-btn sleep-btn" type="button">
+            <span class="btn-icon" aria-hidden="true">🌙</span>
             <span class="btn-title">Sleep</span>
             <span class="btn-desc">Standby mode</span>
           </button>
 
-          <button id="btn-restart" class="action-btn">
-            <span class="btn-icon">🔄</span>
+          <button id="btn-restart" class="action-btn warn-btn" type="button">
+            <span class="btn-icon" aria-hidden="true">🔄</span>
             <span class="btn-title">Restart</span>
             <span class="btn-desc">Reboot system</span>
           </button>
 
-          <button id="btn-shutdown" class="action-btn danger-btn">
-            <span class="btn-icon">🛑</span>
+          <button id="btn-shutdown" class="action-btn danger-btn" type="button">
+            <span class="btn-icon" aria-hidden="true">⏻</span>
             <span class="btn-title">Shutdown</span>
             <span class="btn-desc">Power off PC</span>
           </button>
+        </div>
 
+        <button id="btn-cancel-shutdown" class="btn-secondary btn-full cancel-shutdown-btn" type="button">
+          <span aria-hidden="true">✕</span>
+          <span>Cancel Pending Shutdown / Restart</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Tab 2: Touchpad & Keyboard -->
+    <section id="tab-touchpad" class="tab-pane" aria-label="Trackpad">
+      <div class="touchpad-toolbar card compact-card">
+        <label class="slider-inline" for="touch-sensitivity">
+          <span class="slider-label">Sensitivity</span>
+          <input type="range" id="touch-sensitivity" min="0.5" max="3.5" step="0.1" value="1.6">
+          <span id="touch-sensitivity-val" class="mono slider-readout">1.6x</span>
+        </label>
+        <button id="btn-drag-lock" class="toggle-chip" type="button" aria-pressed="false">
+          <span class="chip-dot"></span>
+          <span>Drag Lock</span>
+        </button>
+      </div>
+
+      <div id="touchpad" class="touchpad" role="application" aria-label="Trackpad surface">
+        <div id="touch-ripple" class="touch-ripple" aria-hidden="true"></div>
+        <div class="touchpad-hint">
+          <div class="hint-title">Trackpad Surface</div>
+          <div class="hint-grid">
+            <span><b>1 finger</b> Move pointer</span>
+            <span><b>1 tap</b> Left click</span>
+            <span><b>2x tap</b> Double click</span>
+            <span><b>2 finger tap</b> Right click</span>
+            <span><b>2 finger drag</b> V / H scroll</span>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">🌐 Cloud & Remote Host URL (Vercel)</div>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-          When accessing this app from Vercel over cellular / internet, enter your laptop's public tunnel URL below (leave blank when on the same Wi-Fi):
-        </p>
-        <div class="text-sender">
-          <input type="text" id="host-url-input" placeholder="e.g. https://mazen.trycloudflare.com">
-          <button id="btn-save-host">Set</button>
-        </div>
+      <div class="mouse-buttons">
+        <button id="btn-left-click" class="mouse-btn" type="button">Left Click</button>
+        <button id="btn-right-click" class="mouse-btn" type="button">Right Click</button>
       </div>
 
-      <div class="card">
-        <div class="card-title">One-Tap Unlock Configuration</div>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-          Save your Windows PIN here so tapping <b>Unlock PC</b> instantly signs you into Windows without prompting every time.
-        </p>
+      <div class="card compact-card">
+        <div class="mod-row" role="group" aria-label="Sticky modifiers">
+          <button class="mod-btn" type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button>
+          <button class="mod-btn" type="button" data-mod="alt" aria-pressed="false">Alt</button>
+          <button class="mod-btn" type="button" data-mod="win" aria-pressed="false">Win</button>
+          <button class="mod-btn" type="button" data-mod="shift" aria-pressed="false">Shift</button>
+        </div>
+
+        <div class="quick-keys">
+          <button class="key-btn" type="button" data-key="esc">Esc</button>
+          <button class="key-btn" type="button" data-hotkey="win+d">Desktop</button>
+          <button class="key-btn" type="button" data-hotkey="alt+tab">Alt+Tab</button>
+          <button class="key-btn" type="button" data-key="tab">Tab</button>
+          <button class="key-btn" type="button" data-key="enter">Enter ↵</button>
+          <button class="key-btn" type="button" data-key="backspace">⌫ Back</button>
+          <button class="key-btn" type="button" data-key="space">Space</button>
+          <button class="key-btn" type="button" data-hotkey="ctrl+c">Copy</button>
+          <button class="key-btn" type="button" data-key="left" aria-label="Arrow Left">◀</button>
+          <button class="key-btn" type="button" data-key="up" aria-label="Arrow Up">▲</button>
+          <button class="key-btn" type="button" data-key="down" aria-label="Arrow Down">▼</button>
+          <button class="key-btn" type="button" data-key="right" aria-label="Arrow Right">▶</button>
+        </div>
+
         <div class="text-sender">
-          <input type="password" id="settings-pin" placeholder="Enter Windows PIN">
-          <button id="btn-save-pin">Save</button>
+          <input type="text" id="text-input" placeholder="Unicode text (Arabic, emoji, symbols)..." autocomplete="off">
+          <button id="btn-send-text" class="btn-primary" type="button">Send</button>
+          <button id="btn-send-enter" class="btn-secondary" type="button" title="Send text and press Enter">↵</button>
         </div>
       </div>
     </section>
 
-    <!-- Tab 2: Trackpad & Keyboard -->
-    <section id="tab-touchpad" class="tab-pane">
-      <div class="touchpad-wrapper">
-        <div id="touchpad" class="touchpad">
-          <div class="touchpad-hint">
-            <b>Touchpad Area</b><br>
-            • 1 Finger: Move pointer<br>
-            • 1 Tap: Left click<br>
-            • 2 Finger Tap: Right click<br>
-            • 2 Finger Drag: Scroll
+    <!-- Tab 3: Live Screen Mirror -->
+    <section id="tab-screen" class="tab-pane" aria-label="Screen Mirror">
+      <div id="screen-card" class="card screen-card">
+        <div class="card-header">
+          <div class="screen-title-group">
+            <div class="card-title">Desktop Mirror</div>
+            <span id="screen-status" class="badge live-badge">● Idle</span>
+          </div>
+          <span id="screen-fps" class="badge mono">0 FPS</span>
+        </div>
+
+        <div id="screen-viewport" class="screen-viewport">
+          <canvas id="screen-canvas" class="screen-canvas"></canvas>
+          <div id="screen-placeholder" class="screen-placeholder">
+            <span class="placeholder-icon" aria-hidden="true">🖥️</span>
+            <span id="screen-placeholder-text">Open Screen tab to start live mirror</span>
           </div>
         </div>
 
-        <div class="mouse-buttons">
-          <button id="btn-left-click" class="mouse-btn">Left Click</button>
-          <button id="btn-right-click" class="mouse-btn">Right Click</button>
-        </div>
+        <div class="screen-toolbar">
+          <!-- Click Mode -->
+          <div class="segmented" role="group" aria-label="Click mode">
+            <button id="btn-mode-left" class="seg-btn active" type="button" data-click-mode="left">Left</button>
+            <button id="btn-mode-right" class="seg-btn" type="button" data-click-mode="right">Right</button>
+            <button id="btn-mode-double" class="seg-btn" type="button" data-click-mode="double">Double</button>
+          </div>
 
-        <!-- Quick Hotkeys -->
-        <div class="quick-keys">
-          <button class="key-btn" data-key="esc">ESC</button>
-          <button class="key-btn" data-hotkey="win+d">Desktop</button>
-          <button class="key-btn" data-hotkey="alt+tab">Alt+Tab</button>
-          <button class="key-btn" data-key="enter">Enter</button>
-          <button class="key-btn" data-key="backspace">⌫ Del</button>
-          <button class="key-btn" data-key="space">Space</button>
-          <button class="key-btn" data-key="up">▲</button>
-          <button class="key-btn" data-key="down">▼</button>
-        </div>
+          <div class="toolbar-row">
+            <button id="btn-screen-pause" class="tool-btn" type="button">Pause</button>
+            <button id="btn-screen-cursor" class="tool-btn active" type="button" aria-pressed="true">Cursor</button>
+            <button id="btn-screen-fullscreen" class="tool-btn" type="button">Fullscreen</button>
+          </div>
 
-        <!-- Text sender -->
-        <div class="text-sender">
-          <input type="text" id="text-input" placeholder="Type text to send to PC...">
-          <button id="btn-send-text">Send</button>
+          <div class="toolbar-row">
+            <label class="select-field" for="screen-monitor">
+              <span>Monitor</span>
+              <select id="screen-monitor">
+                <option value="1">Display 1</option>
+              </select>
+            </label>
+
+            <label class="select-field" for="screen-quality">
+              <span>Quality</span>
+              <select id="screen-quality">
+                <option value="fast">Fast</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="hd">HD</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="toolbar-row zoom-row" role="group" aria-label="Zoom level">
+            <span class="zoom-label">Zoom</span>
+            <button id="btn-zoom-1" class="seg-btn active" type="button" data-zoom="1">1x</button>
+            <button id="btn-zoom-15" class="seg-btn" type="button" data-zoom="1.5">1.5x</button>
+            <button id="btn-zoom-2" class="seg-btn" type="button" data-zoom="2">2x</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Tab 3: Screen Mirror -->
-    <section id="tab-screen" class="tab-pane">
-      <div class="card screen-container">
-        <div class="card-title" style="width: 100%;">
-          <span>Desktop View</span>
-          <span style="font-size: 11px; color: var(--success);">● Live</span>
-        </div>
-        <canvas id="screen-canvas" class="screen-view"></canvas>
-        <div class="screen-controls">
-          <span style="font-size: 12px; color: var(--text-muted); align-self: center;">
-            Tap anywhere on the preview to click that spot on PC!
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab 4: Media & App Shortcuts -->
-    <section id="tab-media" class="tab-pane">
+    <!-- Tab 4: Tools (Media, Brightness, Clipboard, Files, Apps) -->
+    <section id="tab-tools" class="tab-pane" aria-label="Tools">
+      <!-- Media & Volume -->
       <div class="card">
-        <div class="card-title">Media Playback</div>
+        <div class="card-header">
+          <div class="card-title">Media &amp; Volume</div>
+          <span id="volume-val" class="badge mono">--%</span>
+        </div>
+
         <div class="media-deck">
-          <button id="media-prev" class="media-btn">⏮</button>
-          <button id="media-play-pause" class="media-btn play-btn">⏯</button>
-          <button id="media-next" class="media-btn">⏭</button>
+          <button id="media-prev" class="media-btn" type="button" aria-label="Previous track">⏮</button>
+          <button id="media-play-pause" class="media-btn play-btn" type="button" aria-label="Play or pause">⏯</button>
+          <button id="media-next" class="media-btn" type="button" aria-label="Next track">⏭</button>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-title">Volume</div>
         <div class="volume-grid">
-          <button id="vol-down" class="key-btn">🔉 Vol -</button>
-          <button id="vol-mute" class="key-btn">🔇 Mute</button>
-          <button id="vol-up" class="key-btn">🔊 Vol +</button>
+          <button id="vol-down" class="key-btn" type="button">🔉 Vol −</button>
+          <button id="vol-mute" class="key-btn" type="button">🔇 Mute</button>
+          <button id="vol-up" class="key-btn" type="button">🔊 Vol +</button>
+        </div>
+
+        <div id="volume-slider-wrap" class="range-row hidden">
+          <span class="range-icon" aria-hidden="true">🔊</span>
+          <input type="range" id="volume-slider" min="0" max="100" step="1" value="50" aria-label="System volume">
         </div>
       </div>
 
+      <!-- Display Brightness -->
       <div class="card">
-        <div class="card-title">Quick Launchers</div>
-        <div class="actions-grid">
-          <button class="action-btn app-btn" data-app="browser">
-            <span class="btn-icon">🌐</span>
-            <span class="btn-title">Browser</span>
-          </button>
-          <button class="action-btn app-btn" data-app="explorer">
-            <span class="btn-icon">📁</span>
-            <span class="btn-title">Files</span>
-          </button>
-          <button class="action-btn app-btn" data-app="taskmgr">
-            <span class="btn-icon">📊</span>
-            <span class="btn-title">Task Manager</span>
-          </button>
-          <button class="action-btn app-btn" data-app="notepad">
-            <span class="btn-icon">📝</span>
-            <span class="btn-title">Notepad</span>
-          </button>
+        <div class="card-header">
+          <div class="card-title">Display Brightness</div>
+          <span id="brightness-val" class="badge mono">--%</span>
+        </div>
+        <div id="brightness-slider-wrap" class="range-row">
+          <span class="range-icon" aria-hidden="true">☀️</span>
+          <input type="range" id="brightness-slider" min="0" max="100" step="1" value="50" aria-label="Screen brightness">
+        </div>
+        <p id="brightness-unsupported" class="muted-note hidden">
+          Brightness control is not supported on this display.
+        </p>
+      </div>
+
+      <!-- Two-Way Clipboard Sync -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Clipboard Sync</div>
+          <span class="badge subtle">Two-Way</span>
+        </div>
+        <textarea id="clipboard-text" class="clip-textarea" rows="3" placeholder="Pull text from laptop or type here to send..."></textarea>
+        <div class="btn-grid-2">
+          <button id="btn-clip-pull" class="btn-secondary" type="button">⬇ Pull from PC</button>
+          <button id="btn-clip-copy" class="btn-secondary" type="button">📋 Copy Phone</button>
+          <button id="btn-clip-push" class="btn-primary" type="button">⬆ Push to PC</button>
+          <button id="btn-clip-paste" class="btn-accent" type="button">⚡ Push &amp; Paste</button>
+        </div>
+      </div>
+
+      <!-- File Transfer -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">File Transfer</div>
+          <button id="btn-file-refresh" class="icon-btn" type="button" title="Refresh files" aria-label="Refresh files">↻</button>
+        </div>
+
+        <div class="file-upload-bar">
+          <input type="file" id="file-upload-input" class="hidden">
+          <button id="btn-file-upload" class="btn-primary btn-full" type="button">⬆ Upload File to Laptop</button>
+        </div>
+
+        <div id="upload-progress-wrap" class="upload-progress hidden">
+          <div class="progress-track">
+            <div id="upload-progress-bar" class="progress-fill accent-cyan" style="width: 0%;"></div>
+          </div>
+          <span id="upload-progress-text" class="mono">0%</span>
+        </div>
+
+        <div id="file-list" class="file-list">
+          <div class="empty-state">No shared files yet</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Quick App Launchers -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Quick Launchers</div>
+          <span id="apps-count" class="badge subtle">0 apps</span>
+        </div>
+        <div id="apps-grid" class="apps-grid">
+          <div class="empty-state">Loading apps...</div>
         </div>
       </div>
     </section>
 
-    <!-- Tab 5: Wake-on-LAN Setup & Info -->
-    <section id="tab-wol" class="tab-pane">
+    <!-- Tab 5: Setup, Network, Security & WoL -->
+    <section id="tab-setup" class="tab-pane" aria-label="Setup">
       <div class="card">
-        <div class="card-title">Laptop Network Credentials</div>
-        <div class="info-row">
-          <span class="info-label">Fixed iPhone URL:</span>
-          <span class="info-value" style="color: var(--primary);">http://mazen-laptop.local:8000</span>
+        <div class="card-header">
+          <div class="card-title">Network &amp; Wake-on-LAN</div>
+          <span class="badge subtle">Dynamic</span>
         </div>
+
         <div class="info-row">
-          <span class="info-label">Laptop IP:</span>
-          <span id="wol-guide-ip" class="info-value">...</span>
+          <div class="info-meta">
+            <span class="info-label">mDNS URL</span>
+            <span id="setup-mdns-url" class="info-value mono accent-text">Detecting...</span>
+          </div>
+          <button id="btn-copy-mdns" class="copy-btn" type="button">Copy</button>
         </div>
+
         <div class="info-row">
-          <span class="info-label">MAC Address:</span>
-          <span id="wol-guide-mac" class="info-value">...</span>
+          <div class="info-meta">
+            <span class="info-label">LAN IP</span>
+            <span id="wol-guide-ip" class="info-value mono">Detecting...</span>
+          </div>
+          <button id="btn-copy-ip" class="copy-btn" type="button">Copy</button>
         </div>
+
         <div class="info-row">
-          <span class="info-label">WoL Broadcast IP:</span>
-          <span class="info-value">255.255.255.255 (Universal)</span>
+          <div class="info-meta">
+            <span class="info-label">MAC Address</span>
+            <span id="wol-guide-mac" class="info-value mono">Detecting...</span>
+          </div>
+          <button id="btn-copy-mac" class="copy-btn" type="button">Copy</button>
         </div>
+
         <div class="info-row">
-          <span class="info-label">UDP Port:</span>
-          <span class="info-value">9 (Standard WoL)</span>
+          <div class="info-meta">
+            <span class="info-label">Broadcast IP</span>
+            <span id="wol-broadcast" class="info-value mono">255.255.255.255</span>
+          </div>
         </div>
-        <div style="margin-top: 14px;">
-          <button id="btn-send-wol" class="key-btn" style="width: 100%; padding: 12px; background: var(--primary);">
-            Test Wake-on-LAN Packet
-          </button>
+
+        <div class="info-row">
+          <div class="info-meta">
+            <span class="info-label">UDP Port</span>
+            <span id="wol-port" class="info-value mono">9</span>
+          </div>
+        </div>
+
+        <button id="btn-send-wol" class="btn-primary btn-full" type="button" style="margin-top: 12px;">
+          📡 Test Wake-on-LAN Packet
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Cloud / Tunnel Host URL</div>
+          <span class="badge subtle">Vercel</span>
+        </div>
+        <p class="muted-note">
+          When using this PWA away from home Wi-Fi, enter your public tunnel URL. Leave empty on local Wi-Fi.
+        </p>
+        <div class="text-sender">
+          <input type="url" id="host-url-input" placeholder="https://your-tunnel.trycloudflare.com" autocomplete="off">
+          <button id="btn-save-host" class="btn-primary" type="button">Set</button>
+          <button id="btn-clear-host" class="btn-secondary" type="button">Clear</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">How to Wake When Laptop is Sleeping</div>
-        <ol style="font-size: 13px; line-height: 1.6; padding-left: 18px; color: var(--text-muted);">
+        <div class="card-header">
+          <div class="card-title">Dashboard Security PIN</div>
+          <span id="auth-status-pill" class="badge subtle">Off</span>
+        </div>
+        <p class="muted-note">
+          Protect all API &amp; WebSocket endpoints with a PBKDF2-hashed PIN and Bearer session token.
+        </p>
+        <div class="text-sender">
+          <input type="password" id="server-pin-input" inputmode="numeric" placeholder="Set dashboard PIN (4+ chars)" autocomplete="new-password">
+          <button id="btn-set-server-pin" class="btn-primary" type="button">Set PIN</button>
+        </div>
+        <div class="btn-grid-2" style="margin-top: 10px;">
+          <button id="btn-remove-server-pin" class="btn-secondary danger-outline" type="button">Remove PIN</button>
+          <button id="btn-logout" class="btn-secondary" type="button">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Windows Unlock PIN</div>
+          <span id="unlock-pin-status" class="badge subtle">Not saved</span>
+        </div>
+        <p class="muted-note">
+          Save your Windows sign-in PIN locally on the laptop so <b>Unlock PC</b> signs in with one tap.
+        </p>
+        <div class="text-sender">
+          <input type="password" id="settings-pin" placeholder="Enter Windows PIN" autocomplete="new-password">
+          <button id="btn-save-pin" class="btn-primary" type="button">Save</button>
+          <button id="btn-clear-pin" class="btn-secondary" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Wake-on-LAN Setup Guide</div>
+        </div>
+        <ol class="guide-list">
           <li>
-            <b>Enable Wake on Wi-Fi in Windows:</b><br>
-            Open <i>Device Manager</i> &rarr; <i>Network Adapters</i> &rarr; Your Wi-Fi &rarr; <i>Properties</i> &rarr; <i>Power Management</i> tab &rarr; Check <b>"Allow this device to wake the computer"</b>.
+            <b>Allow adapter wake:</b> Open <i>Device Manager</i> → <i>Network Adapters</i> → your adapter → <i>Power Management</i> → enable <b>"Allow this device to wake the computer"</b>.
           </li>
-          <li style="margin-top: 8px;">
-            <b>When lid is closed:</b><br>
-            In Windows Search, open <i>"Change what closing the lid does"</i> &rarr; Set <i>"When I close the lid"</i> to <b>Do Nothing</b>.
+          <li>
+            <b>Lid behavior:</b> Open <i>Control Panel → Power Options → Choose what closing the lid does</i> and set it to <b>Do nothing</b> if you want remote wake while closed.
           </li>
-          <li style="margin-top: 8px;">
-            <b>Waking from your phone:</b><br>
-            Download any free Wake-on-LAN app (e.g. <i>"Wolow"</i> on iOS or <i>"Wake On Lan"</i> by Aquila on Android) and enter the <b>MAC Address</b> shown above. One tap will wake your PC from sleep!
+          <li>
+            <b>BIOS / UEFI:</b> Enable <i>Wake on LAN</i> / <i>Power on by PCI-E</i> in firmware settings for cold-boot wake support.
+          </li>
+          <li>
+            <b>Phone app:</b> Enter the <b>MAC Address</b>, <b>Broadcast IP</b>, and <b>UDP Port</b> above in a WoL app (e.g. <i>Wolow</i> on iOS or <i>Wake On Lan</i> on Android).
           </li>
         </ol>
       </div>
@@ -255,20 +488,92 @@
 
   </main>
 
-  <!-- PIN Prompt Modal -->
-  <div id="unlock-modal" class="modal">
+  <!-- Fixed Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-item active" type="button" data-tab="tab-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+      <span>Home</span>
+    </button>
+
+    <button class="nav-item" type="button" data-tab="tab-touchpad">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+        <line x1="3" y1="15" x2="21" y2="15"></line>
+        <line x1="12" y1="15" x2="12" y2="20"></line>
+      </svg>
+      <span>Trackpad</span>
+    </button>
+
+    <button class="nav-item" type="button" data-tab="tab-screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+        <line x1="8" y1="21" x2="16" y2="21"></line>
+        <line x1="12" y1="17" x2="12" y2="21"></line>
+      </svg>
+      <span>Screen</span>
+    </button>
+
+    <button class="nav-item" type="button" data-tab="tab-tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+      </svg>
+      <span>Tools</span>
+    </button>
+
+    <button class="nav-item" type="button" data-tab="tab-setup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>Setup</span>
+    </button>
+  </nav>
+
+  <!-- Reusable Confirm Modal -->
+  <div id="confirm-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
     <div class="modal-content">
-      <div class="modal-title">Unlock Windows</div>
-      <p style="font-size: 13px; color: var(--text-muted);">
-        Enter your Windows login PIN or password to sign in.
-      </p>
-      <input type="password" id="pin-input" placeholder="Windows PIN / Password">
+      <div id="confirm-title" class="modal-title">Confirm Action</div>
+      <p id="confirm-message" class="modal-desc">Are you sure?</p>
       <div class="modal-actions">
-        <button id="btn-modal-cancel" class="modal-cancel">Cancel</button>
-        <button id="btn-modal-unlock" class="modal-save">Unlock</button>
+        <button id="btn-confirm-cancel" class="btn-secondary" type="button">Cancel</button>
+        <button id="btn-confirm-ok" class="btn-primary" type="button">Confirm</button>
       </div>
     </div>
   </div>
+
+  <!-- Windows Unlock PIN Modal -->
+  <div id="unlock-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="unlock-modal-title">
+    <div class="modal-content">
+      <div id="unlock-modal-title" class="modal-title">Unlock Windows</div>
+      <p class="modal-desc">Enter your Windows sign-in PIN or password to unlock the laptop.</p>
+      <input type="password" id="pin-input" placeholder="Windows PIN / Password" autocomplete="off">
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" class="btn-secondary" type="button">Cancel</button>
+        <button id="btn-modal-unlock" class="btn-primary" type="button">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Server Auth Lock Overlay -->
+  <div id="auth-overlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <img src="/static/icon.svg" alt="" class="auth-logo" width="64" height="64">
+      <h2 id="auth-title">Bridge Locked</h2>
+      <p class="modal-desc">Enter the dashboard security PIN to access your laptop.</p>
+      <input type="password" id="auth-pin-input" inputmode="numeric" placeholder="Security PIN" autocomplete="current-password">
+      <div id="auth-error" class="auth-error hidden"></div>
+      <button id="btn-auth-submit" class="btn-primary btn-full" type="button">Unlock Dashboard</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="/static/app.js"></script>
 </body>
