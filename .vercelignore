@@ -1,0 +1,12 @@
+*.py
+*.bat
+requirements.txt
+tests/
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+config.json
+shared_files/
+bin/
+README.md

@@ -593,7 +593,7 @@ function renderAppLaunchers(apps) {
 
     const icon = document.createElement("span");
     icon.className = "btn-icon";
-    icon.textContent = app.icon || APP_ICONS[app.id] || "🚀";
+    icon.textContent = APP_ICONS[app.id] || app.icon || "🚀";
 
     const title = document.createElement("span");
     title.className = "btn-title";
